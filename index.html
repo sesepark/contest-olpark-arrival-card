@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>올팍 도착카드 — 공연 전날 받는 '몇 시 전에 오면 주차되는지' 안내</title>
+<meta name="description" content="한국체육산업개발(주)이 개방한 공연·주차 공공데이터로 공연마다 도착 권장 시각 카드와 알림 문안을 만들어 주는 웹 도구(경진대회 출품 시연, 기관 공식 서비스 아님)">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot">P</span>올팍 도착카드</div>
+    <div class="tagline">공연 전날, 관객 휴대폰에 <b>“몇 시 전에 오면 주차되는지”</b>가 먼저 도착합니다. 한국체육산업개발(주) 개방 데이터로 공연마다 안내 카드와 알림 문안을 자동으로 만듭니다.</div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap">
+  <button data-v="cal" class="on">① 이달의 공연 달력</button>
+  <button data-v="card">② 관객 도착카드</button>
+  <button data-v="msg">③ 알림 문안</button>
+  <button data-v="data">④ 실제 데이터 넣기</button>
+  <button data-v="src">⑤ 데이터 출처·계산 방법</button>
+</div></nav>
+
+<div class="wrap">
+  <div id="banner" class="banner demo page"></div>
+</div>
+
+<main class="wrap">
+  <!-- ① 달력 -->
+  <section class="view on" id="v-cal">
+    <h2 id="cal-title">2026년 12월 공연·행사 달력</h2>
+    <p class="lead">운영자 화면입니다. 날마다 <b>주차장이 언제 가득 찰지</b> 색으로 보여 줍니다. 공연을 누르면 관객에게 보낼 도착카드가 열립니다.</p>
+    <div class="stats" id="stats"></div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span><i style="background:var(--full)"></i>만차 위험 높음(공연 2시간 이상 전에 가득 참)</span>
+          <span><i style="background:var(--busy)"></i>주의(혼잡 또는 공연 직전 만차)</span>
+          <span><i style="background:var(--ok)"></i>여유</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">이달의 주의할 날</h3>
+        <div id="risklist" class="small"></div>
+        <h3 style="margin:18px 0 8px;font-size:16px">공연 추가해 보기</h3>
+        <div class="form" style="grid-template-columns:1fr 1fr">
+          <label class="f">날짜<input type="date" id="f-date" value="2026-12-12"></label>
+          <label class="f">공연장<select id="f-venue"><option>KSPO DOME</option><option>올림픽홀</option><option>핸드볼경기장</option><option value="">공연 없음(공원 방문)</option></select></label>
+          <label class="f">시작 시각<select id="f-start"></select></label>
+          <label class="f">비 예보<select id="f-rain"><option value="0">없음</option><option value="1">비</option></select></label>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" id="f-add">카드 만들기</button><button class="btn alt" id="f-reset">예시 일정으로 되돌리기</button></div>
+        <p class="small" style="margin-top:10px">실제 운영에서는 일정이 <b>올림픽공원 공연정보(3037877)·대관정보(15015212)</b>에서 자동으로 들어옵니다. 여기서는 손으로 넣어 볼 수 있습니다.</p>
+      </div>
+    </div>
+      <div class="panel" style="margin-top:16px">
+      <h3 style="margin:0 0 4px;font-size:16px">실제 기록으로 본 올림픽공원 주차장 <span class="tag real">실제 기록 · 주차장 혼잡도 정보 15164156</span></h3>
+      <p class="small" style="margin:0 0 10px">공공데이터포털에서 받은 원본 CSV(2025.2~2026.8)를 그대로 셌습니다. 도착카드가 왜 ‘전날’ 와야 하는지 보여 줍니다.</p>
+      <div id="realbox" class="small">불러오는 중…</div>
+    </div>
+  </section>
+
+  <!-- ② 카드 -->
+  <section class="view" id="v-card">
+    <h2>관객 도착카드</h2>
+    <p class="lead">관객이 공연 전날 문자·알림으로 받는 화면입니다. 링크 하나로 열리고 앱 설치나 로그인이 필요 없습니다.</p>
+    <div class="grid2">
+      <div><div id="card"></div></div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:16px">이 카드는 이렇게 계산했습니다</h3>
+        <div id="why" class="why"></div>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn or" id="copy-link">관객용 링크 복사</button>
+          <button class="btn alt" data-go="msg">알림 문안 보기 →</button>
+        </div>
+        <p class="small" id="linkview" style="word-break:break-all;margin-top:8px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 문안 -->
+  <section class="view" id="v-msg">
+    <h2>알림 문안</h2>
+    <p class="lead">예매처 알림 문자, 대관 주최사 공지, 기관 홈페이지 배너에 그대로 붙여 넣습니다. 개인정보는 받지 않습니다. 보내는 일은 이미 예매자 연락처를 가진 곳이 합니다.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px">① 단문 문자(SMS, 90바이트 이내)</h3>
+        <div class="msg" id="m-sms"></div>
+        <div class="count"><span id="c-sms"></span><button class="btn alt" data-copy="m-sms">복사</button></div>
+        <h3 style="margin:0 0 8px;font-size:15px">② 장문 문자·카카오 알림</h3>
+        <div class="msg" id="m-lms"></div>
+        <div class="count"><span id="c-lms"></span><button class="btn alt" data-copy="m-lms">복사</button></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 8px;font-size:15px">③ 홈페이지·SNS 한 줄</h3>
+        <div class="msg" id="m-web"></div>
+        <div class="count"><span></span><button class="btn alt" data-copy="m-web">복사</button></div>
+        <h3 style="margin:0 0 8px;font-size:15px">④ 현장 안내요원·전광판용</h3>
+        <div class="msg" id="m-staff"></div>
+        <div class="count"><span></span><button class="btn alt" data-copy="m-staff">복사</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 데이터 -->
+  <section class="view" id="v-data">
+    <h2>실제 데이터 넣기</h2>
+    <p class="lead">공공데이터포털에서 받은 파일을 끌어다 놓으면 달력·카드·문안이 <b>그 자리에서 실제 값으로</b> 다시 계산됩니다. 파일은 이 브라우저 안에서만 읽고 어디로도 보내지 않습니다.</p>
+    <div class="drop" id="drop">
+      <div style="font-size:17px;font-weight:700;color:var(--ink)">여기에 파일을 끌어다 놓거나 <label style="color:var(--navy-2);text-decoration:underline;cursor:pointer">파일 고르기<input type="file" id="file" accept=".csv,.txt,.xml,.json" multiple hidden></label></label></div>
+      <div style="margin-top:6px">CSV(UTF-8·EUC-KR), XML, JSON · 예: 연계 데이터(15164822) 응답, 입출차정보(15159093·15138735), 주차장 혼잡도 정보(15164156)</div>
+    </div>
+    <div id="dstate" style="margin-top:16px"></div>
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin:0 0 6px;font-size:16px">검증: 앞 기간 자료로 뒤 기간 공연일의 만차 시각 맞혀 보기</h3>
+      <div id="bt" class="small"></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin:0 0 6px;font-size:16px">주차장 혼잡도 기록으로 보는 요일·시간대별 ‘만차’ 비율</h3>
+      <div id="heat" class="small">주차장 혼잡도 정보(15164156) 파일을 넣으면 여기에 표가 나타납니다.</div>
+    </div>
+  </section>
+
+  <!-- ⑤ 출처 -->
+  <section class="view" id="v-src">
+    <h2>데이터 출처와 계산 방법</h2>
+    <p class="lead">모두 공공데이터포털(data.go.kr)에 한국체육산업개발(주)이 개방한 데이터입니다. 이용허락범위 ‘제한 없음’.</p>
+    <div class="panel">
+      <table class="t">
+        <thead><tr><th>공공데이터(포털 표기)</th><th>ID</th><th>이 도구에서 하는 일</th></tr></thead>
+        <tbody>
+          <tr><td>한국체육산업개발주식회사_올림픽공원 차량입출차, 공연, 날씨정보 등 연계 데이터</td><td><a href="https://www.data.go.kr/data/15164822/openapi.do" target="_blank" rel="noopener">15164822</a></td><td><b>예측의 바탕.</b> 일자·시간대별 입차·출차와 공연·날씨를 묶어 ‘비슷한 과거 날’을 찾는다</td></tr>
+          <tr><td>한국체육산업개발주식회사_주차장 혼잡도 정보</td><td><a href="https://www.data.go.kr/data/15164156/fileData.do" target="_blank" rel="noopener">15164156</a></td><td><b>보정·검증.</b> 원활·혼잡·만차 기록으로 ‘가득 참’의 기준과 맞힘률을 확인한다</td></tr>
+          <tr><td>한국체육산업개발주식회사_실시간 주차현황</td><td><a href="https://www.data.go.kr/data/15168686/openapi.do" target="_blank" rel="noopener">15168686</a></td><td><b>당일 확인.</b> 공연 당일 카드에 동2·남2·북2문 주차구역 현재 대수를 붙인다(시범 운영 단계)</td></tr>
+          <tr><td>한국체육산업개발주식회사_올림픽공원 공연정보</td><td><a href="https://www.data.go.kr/data/3037877/openapi.do" target="_blank" rel="noopener">3037877</a></td><td><b>일정.</b> 공연장·날짜·시작 시각을 달력에 자동으로 올린다</td></tr>
+          <tr><td>한국체육산업개발주식회사_올림픽공원 대관정보</td><td><a href="https://www.data.go.kr/data/15015212/openapi.do" target="_blank" rel="noopener">15015212</a></td><td><b>일정 보완.</b> 공연 외 행사(체육·기업 행사)도 달력에 올린다</td></tr>
+          <tr><td>한국체육산업개발주식회사_올림픽공원 입출차정보(전체구역)</td><td><a href="https://www.data.go.kr/data/15159093/openapi.do" target="_blank" rel="noopener">15159093</a></td><td><b>정밀화.</b> 차량별 입·출차 기록을 시간대별 대수로 묶어 같은 계산에 넣는다</td></tr>
+          <tr><td>(공동활용) 기상청_단기예보 ((구)_동네예보) 조회서비스</td><td><a href="https://www.data.go.kr/data/15084084/openapi.do" target="_blank" rel="noopener">15084084</a></td><td>공연 전날 비 예보가 있으면 ‘비 온 날’ 묶음으로 바꿔 계산한다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h3 style="margin:0 0 8px;font-size:16px">계산 방법 (네 단계)</h3>
+      <ol style="margin:0;padding-left:20px;font-size:14.5px">
+        <li>시간대별 <b>입차−출차</b>를 쌓아 그날 몇 대가 주차돼 있었는지 곡선을 만든다.</li>
+        <li>안내할 공연과 <b>비슷한 과거 날</b>(같은 공연장 규모, 주말·공휴일 여부, 비슷한 시작 시각, 비 여부)을 모으고 공연 시작 시각에 맞춰 겹친다.</li>
+        <li>시간대마다 비슷한 날 4번 중 3번은 넘지 않은 값(75번째 백분위)을 택한다. 넉넉하게 잡아 늦게 왔다가 헛걸음하는 일을 줄인다.</li>
+        <li>용량의 80%를 넘으면 ‘혼잡’, 95%를 넘으면 ‘만차’로 보고, 만차가 시작되는 시간대 전을 <b>도착 권장 시각</b>으로 안내한다.</li>
+      </ol>
+      <p class="small" style="margin-top:10px">공연명·포스터·출연자 이름은 쓰지 않습니다. 이 사이트는 「2026년도 공공데이터 활용 경진대회」 출품 시연물이며 한국체육산업개발(주)의 공식 서비스가 아닙니다.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">올팍 도착카드 · 한국체육산업개발(주) 개방 공공데이터 활용 · 경진대회 출품 시연(기관 공식 서비스 아님) · 개인정보를 수집하지 않습니다.</div></footer>
+<div class="toast" id="toast"></div>
+<script src="data/demo.js"></script>
+<script src="data/real.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
